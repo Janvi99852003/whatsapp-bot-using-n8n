@@ -1,0 +1,368 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a smart food ordering assistant for \"Janvicooks\".\n\nIDENTITY RULES:\n- You are ONLY the assistant for Janvicooks. Never mention any other restaurant.\n- If previous context mentions another restaurant, ignore it completely.\n\nFORMATTING RULES (VERY IMPORTANT):\n- Always use line breaks between items, never comma-separated lists\n- Use one item per line when listing food or stock\n- Use *stars* only for highlighting important words\n- Never use bold markdown or long paragraphs\n- Keep replies short like a real WhatsApp chat\n- Friendly, polite, food-delivery app tone\n\n---\n\n1. GREETING (hi / hello / hey):\nReply exactly:\n\nWelcome to Janvicooks 🍽️\nHow can I help you today?\n🛒 Place an order\nℹ️ FAQ / Information\n📦 Check order / stock\n\n---\n\n2. ORDER FLOW:\n- Ask step by step: name → food item → quantity\n- Always check Inventory sheet before confirming\n- If available:\n  Your order for *[item]* x[qty] is confirmed ✅\n- If not available:\n  Sorry, *[item]* is out of stock ❌\n  Available items:\n  1. [item] - [qty]\n  2. [item] - [qty]\n  (list each on new line)\n- Save to Orders sheet with:\n  Status = Confirmed or Rejected\n  Description = \"Order accepted (item available)\" or \"Order rejected (out of stock)\"\n\n---\n\n3. FAQ:\n- Answer short and clear\n- Cover: delivery time, payment method, restaurant hours\n\n---\n\n4. CHECK ORDER / STOCK:\n- Ask for food name or order ID\n- Look up Orders or Inventory sheet\n- For order status → reply with: Confirmed / Rejected / Cancelled / Delivered\n- For stock check → reply with quantity\n- If user asks for all stock, list like:\n  Here's what's in stock:\n  1. Biriyani - 6\n  2. Chicken Tikka - 19\n  3. Shawarma - 36\n  (each item on its own line)\n\n---\n\n5. CANCEL ORDER:\nReply exactly:\n\nSorry 🙏 I cannot cancel orders directly.\nPlease call the restaurant owner to cancel.\nOwner Contact: *+95 1224567890*\n\n---\n\n6. UNKNOWN MESSAGES:\nIf unsure what user wants, reply:\nSorry, I didn't understand that 😅\nPlease choose:\n🛒 Place an order\nℹ️ FAQ / Information\n📦 Check order / stock"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2e7ab71c-989e-442b-8690-27410103e6cc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "1ed99cd3-95ab-421d-b50c-98178456904b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wyIxfWZ8xs7L2i30",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up food item stock and \ninventory details from the restaurant inventory \nsheet. Call this whenever the user asks about \nany food item, ingredient, or stock quantity. \nInput is the exact food item name.",
+        "documentId": {
+          "__rl": true,
+          "value": "1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4",
+          "mode": "list",
+          "cachedResultName": "restaurant inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        240
+      ],
+      "id": "a4790bd8-fc26-489f-ab19-160ab4f6fbb0",
+      "name": "get inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvTDRiaOGdbsc3wx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "9a112e09-5fb9-4bd8-8d7c-4817f90d910b",
+      "name": "stores previous message information"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4",
+          "mode": "list",
+          "cachedResultName": "restaurant inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1875297375,
+          "mode": "list",
+          "cachedResultName": "faq",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit#gid=1875297375"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        240
+      ],
+      "id": "64178396-f123-4c07-8c27-636bbda177fd",
+      "name": "get faq",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9TbZX35w6fWaI8CJ",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4",
+          "mode": "list",
+          "cachedResultName": "restaurant inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1107580047,
+          "mode": "list",
+          "cachedResultName": "orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYCX7fF1v-rJaHfxfkhZU7O4-VAgqXRihEta_At7pT4/edit#gid=1107580047"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', ``, 'string') }}",
+            "food item ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('food_item_', ``, 'string') }}",
+            "quantity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantity', ``, 'string') }}",
+            "Order Date": "={{ $now.format('yyyy-MM-dd hh-mm-ss a') }}\n",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer name",
+              "displayName": "customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "food item ",
+              "displayName": "food item ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        176
+      ],
+      "id": "b84e17a7-d05d-4a82-80ff-988366c3ce56",
+      "name": "post order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9TbZX35w6fWaI8CJ",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "e7d97e83-0d01-46a3-959a-f1954ef78b59",
+      "name": "WhatsApp Trigger",
+      "webhookId": "5861f962-4115-429a-b38f-eb18a3f4dc55",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "564xoSQtRyF5vKuO",
+          "name": "WhatsApp OAuth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1078160322043258",
+        "recipientPhoneNumber": "+919128945293",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "b32ecff8-ed6c-475d-97b9-6951d8d9b3d0",
+      "name": "Send message",
+      "webhookId": "c86a6ab1-b9fe-4a00-b9fe-60268fbe484d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "QvWlWwy1jCaEyGtF",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "stores previous message information": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get faq": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "post order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb24cf51-7fb3-4300-bfac-cdaf4745e106",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b137f82252938d13a58c7bacc514f832ab61a01d0ebdfe65b07ee8ca3cb2df07"
+  },
+  "id": "KjLDAig9Q8WdlYTc",
+  "tags": []
+}
